@@ -1,23 +1,41 @@
-# full-stack-MRN
+# Naming Contests
 
-tsconfig.json file is needed in the root level for escript, pointing src directory etc
-ejs is used for templating (could use other like mustache), dist is shown for pointing
+Browse naming briefs, propose names, and vote for your favorite. This demo uses React and TypeScript on the frontend, an Express API, and MongoDB to persist contests, submissions, and votes.
 
-npm i mongodb(for driver, could use mongoose), typescript, express, ts-node-dev 
-mongo from docker, a yml file is needed
-npm i webpack webpack-cli (bundler needed for bundling js files)
-npm i ts-loader
+## Run locally
 
-npm i -D @typescript-eslint/parser eslint-plugin-react eslint-plugin-react-hooks [these are for eslint, corresponding to files are .eslintrc.js and .eslintignore]
+Install Node.js 24 and Docker with Compose. Use `nvm use` if you manage Node through nvm.
 
-
-
-Run in different terminals:
-
-docker compose-up
-
-npx tsnd src/dev/load-test-data.ts
-
+```sh
+npm ci
+docker compose up -d --wait
+npm run seed
 npm run dev:server
+```
 
-npm run dev:bundler
+Open a second terminal in the repo and run `npm run dev`. Open [localhost:5173](http://localhost:5173) in your browser. Vite proxies API requests to Express on port 8081. Both dev processes watch for changes.
+
+To run the production build locally, stop the dev processes, run `npm run build` and then `npm start`, and open [localhost:8081](http://localhost:8081). Express serves both the UI and API in that mode. Set `MONGODB_URI` and `DATABASE_NAME` to use another database. Set `HOST` and `PORT` to configure the server bind address for a deployed build. Seed the target database before opening the demo.
+
+## Try the demo
+
+1. Open **Cognitive Building Bricks** to see the brief and its existing suggestions.
+2. Enter a new name and select **Submit name**. The suggestion appears on the page.
+3. Vote for a suggestion and refresh the page. The total and your vote persist.
+
+The seed command inserts missing fixtures and preserves existing submissions and votes. Voting is scoped to a browser-generated demo visitor ID, so clearing browser storage or using a different browser creates a separate visitor. This demo uses no account sign-in.
+
+## Verify
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+Integration tests use a uniquely named MongoDB collection namespace and cover list and detail responses, validation, concurrent duplicate submissions, concurrent votes, and repeated seeding. GitHub Actions starts MongoDB and runs the same checks.
+
+## Credits and enhancements
+
+The original scaffold and sample naming briefs came from Samer Buna’s [Learning Full-Stack JavaScript Development: MongoDB, Node, and React](https://github.com/LinkedInLearning/learning-full-stack-javascript-development-mongodb-node-and-react-2424660). This modernization adds a full contest browsing flow, submissions and voting backed by MongoDB, repeatable seeding, Vite builds, and automated verification.

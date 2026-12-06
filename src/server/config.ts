@@ -1,10 +1,8 @@
 const env = process.env;
-const PORT = env.PORT ?? "8081";
-const HOST = env.host ?? "0.0.0.0";
-export const MONGODB_URI = env.MONGODB_URI ?? "mongodb://localhost:27017";
-export const DATABASE_NAME = env.DATABASE_NAME ?? "local";
 
-export default {
-    PORT, 
-    HOST
+export const config = {
+  port: Number(env.PORT ?? 8081),
+  host: env.HOST ?? '127.0.0.1',
+  mongoUri: env.MONGODB_URI ?? 'mongodb://127.0.0.1:27017',
+  databaseName: env.DATABASE_NAME ?? 'naming_contests_demo',
 };

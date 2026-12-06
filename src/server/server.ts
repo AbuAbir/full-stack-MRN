@@ -1,17 +1,27 @@
-import express from "express";
+import { resolve } from 'node:path';
+import { createApp } from './app.js';
+import { config } from './config.js';
+import { openDatabase } from './db.js';
 
-import config from "./config";
-const server = express();
-
-server.use(express.static("dist"));
-server.set("view engine", "ejs");
-
-server.use("/", (req, res) => {
-    res.render("index", {
-        initialContent: "Loading ...",
-    });
+const { contests, close } = await openDatabase();
+const server = createApp(contests, resolve('dist')).listen(config.port, config.host, () => {
+  console.info(`Naming Contests is listening at http://${config.host}:${config.port}`);
 });
 
-server.listen(Number(config.PORT), config.HOST, () => {
-    console.info(`Express is running on ${config.HOST}, port ${config.PORT}`);
-})
+server.on('error', async error => {
+  console.error(error);
+  await close();
+  process.exitCode = 1;
+});
+
+function shutDown() {
+  server.close(() => {
+    void close().catch(error => {
+      console.error(error);
+      process.exitCode = 1;
+    });
+  });
+}
+
+process.once('SIGINT', shutDown);
+process.once('SIGTERM', shutDown);

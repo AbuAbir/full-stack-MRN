@@ -1,9 +1,5 @@
-import React from "react";
-import { createRoot } from "react-dom/client";
-import App from "./components/app";
+import { createRoot } from 'react-dom/client';
+import App from './components/app.js';
+import './style.css';
 
-const container = document.getElementById("app")!; //this #id=app is in index.ejs file, the ! at the end is for null check in TS
-const root = createRoot(container);
-
-root.render(<App />);
-
+createRoot(document.getElementById('app')!).render(<App />);

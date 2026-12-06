@@ -1,22 +1,27 @@
-import { MongoClient } from "mongodb";
+import { MongoClient } from 'mongodb';
+import { config } from './config.js';
 
-import { MONGODB_URI, DATABASE_NAME } from "./config";
-// this variable is to use the cached version for this connection
-let connectedClient: MongoClient;
+export interface ContestDocument {
+  id: string;
+  categoryName: string;
+  contestName: string;
+  description: string;
+  names: { id: string; name: string; timestamp: Date }[];
+  votes?: { voterId: string; nameId: string }[];
+}
 
-export const connectClient = async () => {
-     if (connectedClient){
-        return connectedClient.db(DATABASE_NAME);
-     }
-    const client = new MongoClient(MONGODB_URI);
+export async function openDatabase(
+  uri = config.mongoUri,
+  databaseName = config.databaseName,
+) {
+  const client = new MongoClient(uri, { serverSelectionTimeoutMS: 5000 });
+  try {
     await client.connect();
-    await client.db(DATABASE_NAME).command({ ping: 1});
-    console.info("Connected to MongoDB");
-    connectedClient = client;
-    return connectedClient.db(DATABASE_NAME);
-
-};
-export const stopClient = async () => {
-    await connectedClient?.close();
-};
-
+    const contests = client.db(databaseName).collection<ContestDocument>('contests');
+    await contests.createIndex({ id: 1 }, { unique: true });
+    return { contests, close: () => client.close() };
+  } catch (error) {
+    await client.close();
+    throw error;
+  }
+}
